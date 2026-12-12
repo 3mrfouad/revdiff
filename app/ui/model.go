@@ -312,6 +312,7 @@ type loadedFileState struct {
 	canceledLoadPath string                 // path rejected for canceledLoadSeq
 	mdTOC            TOCComponent           // markdown table-of-contents (nil when not applicable)
 	fenced           []bool                 // markdown fence lines and fenced code, by line; set when wrap-hang is on
+	tables           mdTables               // markdown pipe tables by line; only for markdown files with no changes
 	singleFile       bool                   // true when diff contains exactly one file
 }
 

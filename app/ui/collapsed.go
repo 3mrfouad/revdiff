@@ -197,7 +197,7 @@ func (m Model) renderCollapsedAddLine(b *strings.Builder, idx int, dl diff.DiffL
 // wrappedLineCtx holds rendering context for a wrapped collapsed line,
 // reducing the parameter count of renderWrappedCollapsedLine.
 type wrappedLineCtx struct {
-	idx                         int    // line index, used to skip fenced code
+	idx                         int    // line index, used to skip fenced code and find table rows
 	raw                         string // plain line text, used to find the hanging lead
 	hang                        string // hanging prefix for continuation rows
 	gutter, numGutter, blGutter string

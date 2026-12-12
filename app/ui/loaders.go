@@ -544,6 +544,7 @@ func (m *Model) clearLoadedFile() {
 	m.file.oldName = ""
 	m.file.lines = nil
 	m.file.fenced = nil
+	m.file.tables = mdTables{}
 	m.file.highlighted = nil
 	m.file.intraRanges = nil
 	m.file.lineWidths = nil
@@ -609,6 +610,12 @@ func (m Model) handleFileLoaded(msg fileLoadedMsg) (tea.Model, tea.Cmd) {
 	m.file.fenced = nil
 	if m.cfg.wrapHang && m.isMarkdownFile(msg.file) {
 		m.file.fenced = markdownFences(m.file.lines)
+	}
+	// tables render as grids only when there is nothing to diff: with removed and
+	// added rows a grid would hide padding changes and merge old and new tables
+	m.file.tables = mdTables{}
+	if m.isMarkdownFile(msg.file) && m.isFullContext(m.file.lines) {
+		m.file.tables = findMarkdownTables(m.file.lines, m.cfg.tabSpaces)
 	}
 	m.recomputeIntraRanges()
 	m.file.lineWidths = m.computeLineWidths()

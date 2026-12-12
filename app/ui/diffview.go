@@ -591,6 +591,12 @@ func (f *fenceState) step(content string) bool {
 // the --wrap-indent padding, so it wraps against wrapBaseWidth with no indent
 // reserved. other lines wrap at wrapWidth as before.
 func (m Model) wrapRows(idx int, raw, content string) (rows []string, hang string) {
+	if grid, ok := m.tableRows(idx, content, m.wrapWidth()); ok { // markdown table rows draw as a grid
+		if ind := m.effectiveWrapIndent(); ind > 0 { // continuation rows get it after ↪
+			grid[0] = strings.Repeat(" ", ind) + grid[0]
+		}
+		return grid, ""
+	}
 	base := m.wrapBaseWidth()
 	leadW, hang := m.wrapLead(idx, raw)
 	if leadW == 0 || leadW >= len(raw) || base-leadW < wrapMinContent {

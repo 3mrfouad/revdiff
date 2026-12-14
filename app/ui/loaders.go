@@ -565,7 +565,7 @@ func (m *Model) fitPanesToFileCount() {
 			m.layout.viewport.Width = m.layout.width - 2
 		}
 	case m.ready && !m.layout.treeHidden && m.layout.treeWidth == 0:
-		m.layout.treeWidth = max(minTreeWidth, m.layout.width*m.cfg.treeWidthRatio/10)
+		m.layout.treeWidth = m.treePaneWidth()
 		m.layout.viewport.Width = m.layout.width - m.layout.treeWidth - 4
 	}
 }
@@ -635,7 +635,7 @@ func (m Model) handleFileLoaded(msg fileLoadedMsg) (tea.Model, tea.Cmd) {
 	}
 	switch {
 	case m.file.mdTOC != nil && !m.layout.treeHidden:
-		m.layout.treeWidth = max(minTreeWidth, m.layout.width*m.cfg.treeWidthRatio/10)
+		m.layout.treeWidth = m.treePaneWidth()
 		m.layout.viewport.Width = m.layout.width - m.layout.treeWidth - 4
 	case m.file.singleFile || m.layout.treeHidden:
 		m.layout.treeWidth = 0

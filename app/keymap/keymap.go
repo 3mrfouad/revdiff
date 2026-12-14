@@ -57,6 +57,8 @@ const (
 	ActionToggleCompact          Action = "toggle_compact"
 	ActionToggleWrap             Action = "toggle_wrap"
 	ActionToggleTree             Action = "toggle_tree"
+	ActionWidenTree              Action = "widen_tree"
+	ActionNarrowTree             Action = "narrow_tree"
 	ActionToggleLineNums         Action = "toggle_line_numbers"
 	ActionToggleBlame            Action = "toggle_blame"
 	ActionToggleWordDiff         Action = "toggle_word_diff"
@@ -93,6 +95,7 @@ var validActions = map[Action]bool{
 	ActionNextItem: true, ActionPrevItem: true, ActionJumpFile: true,
 	ActionNextHunk: true, ActionPrevHunk: true,
 	ActionTogglePane: true, ActionFocusTree: true, ActionFocusDiff: true,
+	ActionWidenTree: true, ActionNarrowTree: true,
 	ActionSearch:  true,
 	ActionConfirm: true, ActionAnnotateFile: true, ActionDeleteAnnotation: true, ActionAnnotList: true,
 	ActionNextAnnotation: true, ActionPrevAnnotation: true,
@@ -226,6 +229,8 @@ func defaultDescriptions() []HelpEntry {
 		{ActionTogglePane, "toggle pane focus", SectionPane},
 		{ActionFocusTree, "focus tree pane", SectionPane},
 		{ActionFocusDiff, "focus diff pane", SectionPane},
+		{ActionWidenTree, "widen tree pane", SectionPane},
+		{ActionNarrowTree, "narrow tree pane", SectionPane},
 
 		// search
 		{ActionSearch, "search in diff", "Search"},
@@ -307,6 +312,8 @@ func defaultBindings() map[string]Action {
 		"C":      ActionToggleCompact,
 		"w":      ActionToggleWrap,
 		"t":      ActionToggleTree,
+		">":      ActionWidenTree,
+		"<":      ActionNarrowTree,
 		"L":      ActionToggleLineNums,
 		"B":      ActionToggleBlame,
 		"W":      ActionToggleWordDiff,

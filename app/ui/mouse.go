@@ -180,6 +180,10 @@ func (m Model) handleMouse(msg tea.MouseMsg) (tea.Model, tea.Cmd) {
 	m.editorState.hint = ""
 	m.reviewed.hint = ""
 
+	if m.dragDivider(msg) {
+		return m, nil
+	}
+
 	zone := m.hitTest(msg.X, msg.Y)
 
 	switch msg.Button {
@@ -218,6 +222,39 @@ func (m Model) handleMouse(msg tea.MouseMsg) (tea.Model, tea.Cmd) {
 		// right, middle, back, forward, none — no-op for this pass.
 		return m, nil
 	}
+}
+
+// dragDivider lets the mouse move the border between the tree/TOC pane and the
+// diff pane: a left press on that border starts a drag, motion moves the border
+// with the pointer, and a release ends it. a press while dragging (a release
+// lost outside the window) ends the drag and is handled as usual. reports
+// whether the event was consumed.
+func (m *Model) dragDivider(msg tea.MouseMsg) bool {
+	if m.layout.dragging {
+		switch msg.Action {
+		case tea.MouseActionMotion:
+			m.setTreeWidth(msg.X - 1) // keep the tree's right border under the pointer
+			return true
+		case tea.MouseActionRelease:
+			m.layout.dragging = false
+			return true
+		default:
+			m.layout.dragging = false
+			return false
+		}
+	}
+	if msg.Button != tea.MouseButtonLeft || msg.Action != tea.MouseActionPress || m.treePaneHidden() {
+		return false
+	}
+	// tree's right border is column treeWidth+1, the diff pane's left border the next one
+	if msg.X != m.layout.treeWidth+1 && msg.X != m.layout.treeWidth+2 {
+		return false
+	}
+	if msg.Y < 0 || msg.Y >= m.layout.height-m.statusBarHeight() {
+		return false
+	}
+	m.layout.dragging = true
+	return true
 }
 
 // handleOverlayMouse routes a mouse event to the active overlay. wheel events

@@ -175,6 +175,7 @@ Press `Space` to mark the focused file reviewed. Press `F` to toggle the sidebar
 | `C` | Toggle compact diff view (small context around changes, re-fetches current file) |
 | `w` | Toggle word wrap (long lines wrap with `↪` continuation markers) |
 | `t` | Toggle tree/TOC pane visibility (gives diff full terminal width) |
+| `>` / `<` | Widen / narrow the tree/TOC pane; the width holds across window resizes |
 | `L` | Toggle line numbers (side-by-side old/new for diffs, single column for full-context files) |
 | `B` | Toggle blame gutter (author name + commit age per line) |
 | `W` | Toggle intra-line word-diff highlighting for paired add/remove lines |
@@ -218,13 +219,14 @@ revdiff enables mouse tracking by default so the scroll wheel and left-click wor
 - **Left-click in the tree** — focuses the tree and selects/loads the clicked entry. Clicking a directory row moves the cursor but does not load a file.
 - **Left-click in the diff** — focuses the diff and moves the cursor to the clicked line. Enables a "click, then `a`" annotation flow.
 - **Left-click in the TOC pane** (single-file markdown) — focuses the TOC and selects the clicked header.
+- **Drag the pane border** — press on the border between the tree/TOC pane and the diff pane and drag to resize them (same as `>` / `<`).
 - **Scroll wheel in overlay popups** (info, annotations, themes, help) — scrolls the popup content or moves its cursor. Shift+wheel uses a half-page step. In the theme selector, wheel previews each theme live.
 - **Left-click in the annotation popup** — jumps to the clicked annotation (same as pressing `Enter`).
 - **Left-click in the theme popup** — confirms the clicked theme (same as pressing `Enter`). Clicks on the filter row or blank separator are ignored.
 - **Left-click in the file picker** — jumps to the clicked file (same as pressing `Enter`). Clicks on the filter row or blank separator are ignored.
 - **Scroll wheel in the file picker** — moves the picker cursor. Shift+wheel uses a half-page step.
 
-Right-click, middle-click, drag selection, and clicks on the status bar or diff header are intentionally ignored. Clicks outside an open overlay are swallowed — dismiss an overlay with `Esc` or its toggle key. Modal states (annotation input, search input, confirm discard, reload confirm) swallow mouse events entirely.
+Right-click, middle-click, drag selection (other than dragging the pane border), and clicks on the status bar or diff header are intentionally ignored. Clicks outside an open overlay are swallowed — dismiss an overlay with `Esc` or its toggle key. Modal states (annotation input, search input, confirm discard, reload confirm) swallow mouse events entirely.
 
 **Text selection trade-off** — while mouse tracking is on, plain drag is captured by revdiff. For terminal-native text selection, map and trigger `toggle_mouse` to suspend it, or hold a bypass modifier for a one-off selection:
 

@@ -285,7 +285,9 @@ const (
 	paneTree pane = iota
 	paneDiff
 
-	minTreeWidth = 20
+	minTreeWidth     = 20
+	minDiffPaneWidth = 20 // narrowest diff pane the divider can leave
+	treeResizeStep   = 4  // columns the divider moves per widen/narrow key
 )
 
 // loadedFileState holds all state related to the currently loaded file.
@@ -350,6 +352,8 @@ type layoutState struct {
 	width      int          // terminal width
 	height     int          // terminal height
 	treeWidth  int          // current tree pane width in columns
+	treeShare  int          // tree pane width in thousandths of the window width once the user resizes it, 0 uses --tree-width
+	dragging   bool         // left button held on the pane divider
 	scrollX    int          // horizontal scroll offset for diff pane
 }
 
@@ -1200,6 +1204,12 @@ func (m Model) dispatchAction(action keymap.Action) (tea.Model, tea.Cmd) {
 		keymap.ActionToggleLineNums, keymap.ActionToggleBlame, keymap.ActionToggleWordDiff, keymap.ActionToggleUntracked,
 		keymap.ActionToggleMouse:
 		return m.handleViewToggle(action)
+	case keymap.ActionWidenTree:
+		m.resizeTree(treeResizeStep)
+		return m, nil
+	case keymap.ActionNarrowTree:
+		m.resizeTree(-treeResizeStep)
+		return m, nil
 	case keymap.ActionNextHunk, keymap.ActionPrevHunk:
 		return m.handleHunkNav(action == keymap.ActionNextHunk)
 	case keymap.ActionNextAnnotation, keymap.ActionPrevAnnotation:
@@ -1408,6 +1418,37 @@ func (m *Model) togglePane() {
 	}
 }
 
+// treePaneWidth returns the tree/TOC pane width for the current window: the
+// user's share of the width, at least minTreeWidth and at most what leaves the
+// diff pane minDiffPaneWidth columns. tiny windows get minTreeWidth, as before.
+func (m Model) treePaneWidth() int {
+	share := m.layout.treeShare
+	if share == 0 {
+		share = m.cfg.treeWidthRatio * 100
+	}
+	w := m.layout.width * share / 1000
+	return max(minTreeWidth, min(w, m.layout.width-minDiffPaneWidth-4))
+}
+
+// resizeTree moves the divider between the tree/TOC pane and the diff pane by
+// delta columns. no-op while the tree pane is hidden.
+func (m *Model) resizeTree(delta int) {
+	m.setTreeWidth(m.layout.treeWidth + delta)
+}
+
+// setTreeWidth puts the divider at w columns and keeps the choice as a share of
+// the window width, so it survives window resizes and tree toggles.
+func (m *Model) setTreeWidth(w int) {
+	if m.treePaneHidden() || m.layout.width <= 0 {
+		return
+	}
+	w = max(minTreeWidth, min(w, m.layout.width-minDiffPaneWidth-4))
+	m.layout.treeShare = (w*1000 + m.layout.width - 1) / m.layout.width // round up so treePaneWidth gives back w
+	m.layout.treeWidth = m.treePaneWidth()
+	m.layout.viewport.Width = m.layout.width - m.layout.treeWidth - 4
+	m.syncViewportToCursor()
+}
+
 // toggleTreePane hides or shows the tree/TOC pane.
 // no-op in single-file mode without TOC (already no tree).
 func (m *Model) toggleTreePane() {
@@ -1420,7 +1461,7 @@ func (m *Model) toggleTreePane() {
 		m.layout.focus = paneDiff
 		m.layout.viewport.Width = m.layout.width - 2
 	} else {
-		m.layout.treeWidth = max(minTreeWidth, m.layout.width*m.cfg.treeWidthRatio/10)
+		m.layout.treeWidth = m.treePaneWidth()
 		m.layout.viewport.Width = m.layout.width - m.layout.treeWidth - 4
 	}
 	m.layout.viewport.Height = m.paneHeight() - 1
@@ -1586,7 +1627,7 @@ func (m Model) handleResize(msg tea.WindowSizeMsg) (tea.Model, tea.Cmd) {
 	} else {
 		// adjust tree width based on ratio (N out of 10 units);
 		// applies to multi-file mode and single-file markdown with TOC
-		m.layout.treeWidth = max(minTreeWidth, m.layout.width*m.cfg.treeWidthRatio/10)
+		m.layout.treeWidth = m.treePaneWidth()
 		diffWidth = m.layout.width - m.layout.treeWidth - 4 // borders
 	}
 	diffHeight := m.paneHeight() - 1 // pane height minus diff header
